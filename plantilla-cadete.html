@@ -1070,13 +1070,18 @@
   }
 
   const statsAbiertas = new Set();
+  // Jugadores ordenados por dorsal (1, 2, 3...); los que no tienen número, al final por nombre
+  function porDorsal(){
+    const num = v => { const x = parseInt(v,10); return isNaN(x) ? 999 : x; };
+    return players.slice().sort((a,b)=> num(a.number) - num(b.number) || String(a.name||'').localeCompare(String(b.name||''), 'es'));
+  }
   function renderPlayers(){
     const list = $('playersList');
     if(players.length === 0){
       list.innerHTML = '<div class="empty-state"><div class="big">Sin jugadores todavía</div><p>Toca el botón + para añadir el primero.</p></div>';
       return;
     }
-    list.innerHTML = players.map(p=>`
+    list.innerHTML = porDorsal().map(p=>`
       <div class="player-card" data-id="${p.id}">
         ${p.photo
           ? `<img class="player-photo" src="${p.photo}">`
@@ -1310,7 +1315,7 @@
       list.innerHTML = '<div class="empty-state"><div class="big">Sin jugadores todavía</div><p>Añade jugadores en Plantilla para ver sus estadísticas.</p></div>';
       return;
     }
-    list.innerHTML = players.map(p=>statCardHTML(p)).join('');
+    list.innerHTML = porDorsal().map(p=>statCardHTML(p)).join('');
 
     bindStatButtons(list, renderStats);
   }
@@ -1623,7 +1628,7 @@
       $('convPlayersCount').textContent = '0';
       return;
     }
-    list.innerHTML = players.map(p=>{
+    list.innerHTML = porDorsal().map(p=>{
       const checked = convocatoriaSelection.includes(p.id);
       return `
       <div class="conv-player-row${checked ? ' checked' : ''}" data-id="${p.id}">
