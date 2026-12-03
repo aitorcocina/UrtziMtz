@@ -743,11 +743,11 @@
   async function storeSet(key, value){
     try{
       const { error } = await sb.from('team_data').upsert({ key: TEAM_PREFIX+key, value, updated_at: new Date().toISOString() });
-      if(error){ console.error(error); toast('No se pudo guardar: ' + (error.message || 'error de Supabase')); return null; }
+      if(error){ console.error(error); toast('No se pudo guardar (revisa la conexión con Supabase).'); return null; }
       return true;
     }catch(e){
       console.error(e);
-      toast('No se pudo guardar: ' + ((e && e.message) || 'revisa la conexión'));
+      toast('No se pudo guardar (revisa la conexión con Supabase).');
       return null;
     }
   }
@@ -947,7 +947,7 @@
     renderPlayers();
   }
   async function savePlayers(){
-    return await storeSet('players', players);
+    await storeSet('players', players);
   }
 
   function initials(name){
@@ -1065,8 +1065,8 @@
     }
     renderPlayers();
     closePlayerModal();
-    const ok = await savePlayers();
-    if(ok) toast('Jugador guardado');
+    await savePlayers();
+    toast('Jugador guardado');
   });
 
   $('playerDeleteBtn').addEventListener('click', async ()=>{
@@ -1075,9 +1075,9 @@
     delete stats[editingPlayerId];
     renderPlayers();
     closePlayerModal();
-    const ok = await savePlayers();
+    await savePlayers();
     await saveStats();
-    if(ok) toast('Jugador eliminado');
+    toast('Jugador eliminado');
   });
 
   /* ---------- Stats ---------- */
